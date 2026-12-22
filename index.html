@@ -3,9 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="color-scheme" content="only light">
 <title>Sorpresa</title>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Cormorant+Garamond:ital@1&display=swap" rel="stylesheet">
 <style>
+  html{color-scheme:only light}
   html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#070403;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
   #c{display:block;width:100vw;height:100vh;height:100dvh;touch-action:none;cursor:grab}
   #load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#070403;color:#e9d3ad;font:italic 24px 'Cormorant Garamond',serif;transition:opacity .9s}
@@ -97,9 +99,10 @@ function buildPaper(){
 }
 
 /* ---------- tinta ---------- */
-function buildInk(){
+function buildInk(family){
   const x = ink.getContext('2d');
-  const font = s => `600 ${s}px Caveat, 'Segoe Print', cursive`;
+  x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,PW,PH);
+  const font = s => family ? `${s}px ${family}` : `600 ${s}px Caveat, 'Segoe Print', cursive`;
   const top = 64, heartH = 140, maxW = PW-84, maxH = PH-top-heartH-26;
   let size = 44, lines;
   for (;; size--){
@@ -113,7 +116,7 @@ function buildInk(){
     if (lines.length*size*1.13 <= maxH || size<=18) break;
   }
   x.textAlign='center'; x.textBaseline='middle';
-  x.fillStyle='#4b2207'; x.shadowColor='rgba(140,70,15,.65)'; x.shadowBlur=3;
+  x.fillStyle='#3d1a04';
   const lh = size*1.13;
   let y = top + lh/2;
   points = [];
@@ -691,7 +694,7 @@ function drawPaper(t, fl){
   g.drawImage(back,0,0);
   if (k){ edgePath(g); g.lineWidth=42; g.strokeStyle=`rgba(105,48,8,${.22*k})`; g.stroke();
           g.lineWidth=14; g.strokeStyle=`rgba(62,24,3,${.55*k})`; g.stroke(); }
-  g.globalCompositeOperation='multiply';
+  g.globalCompositeOperation='source-over';
   g.drawImage(shown,0,0);
   const c=artShown.getContext('2d');
   c.globalCompositeOperation='source-over'; c.clearRect(0,0,PW,PH); c.drawImage(art,0,0);
@@ -765,7 +768,11 @@ async function start(){
     Promise.all([document.fonts.load('600 40px Caveat'), document.fonts.load("italic 24px 'Cormorant Garamond'")]),
     new Promise(r=>setTimeout(r,3000))
   ]).catch(()=>{});
-  buildPaper(); buildInk(); layout();
+  buildPaper(); buildInk();
+  const d = ink.getContext('2d').getImageData(0,0,PW,PH/2).data;
+  let painted = 0; for (let i=3;i<d.length;i+=4) if (d[i]>128) painted++;
+  if (painted < 500) buildInk('serif');
+  layout();
   addEventListener('resize', layout);
   requestAnimationFrame(frame);
   const l=document.getElementById('load');
