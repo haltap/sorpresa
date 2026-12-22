@@ -11,32 +11,11 @@
   html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#070403;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
   #c{display:block;width:100vw;height:100vh;height:100dvh;touch-action:none;cursor:grab}
   #load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#070403;color:#e9d3ad;font:italic 24px 'Cormorant Garamond',serif;transition:opacity .9s}
-  #qrBtn{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));width:40px;height:40px;border-radius:12px;border:1px solid #e9d3ad55;background:#0006;color:#e9d3ad;opacity:.55;cursor:pointer;padding:9px}
-  #qrBtn:hover,#qrBtn:focus-visible{opacity:1}
-  dialog{border:1px solid #c49c6866;border-radius:20px;background:#1b100b;color:#f1dfc0;text-align:center;padding:24px;width:min(300px,82vw);box-shadow:0 30px 80px #000c;font:italic 21px 'Cormorant Garamond',serif}
-  dialog::backdrop{background:#000b;backdrop-filter:blur(4px)}
-  #qr{background:#fff;padding:14px;border-radius:10px;width:220px;min-height:220px;margin:0 auto 14px;color:#333}
-  #qr img,#qr canvas{width:220px;height:220px}
-  dialog p{margin:0 0 16px}
-  #warn{font-size:16px;color:#ffb98a}
-  dialog button{font:italic 19px 'Cormorant Garamond',serif;border-radius:30px;border:1px solid #c49c68;padding:8px 18px;background:#c49c68;color:#1b100b;cursor:pointer;margin:4px}
-  dialog button.alt{background:transparent;color:#f1dfc0}
 </style>
 </head>
 <body>
 <canvas id="c" aria-label="Carta escrita con tinta invisible. Arrastra la vela bajo el papel para revelarla."></canvas>
-<button id="qrBtn" aria-label="Mostrar código QR" title="Código QR">
-  <svg viewBox="0 0 24 24" fill="currentColor" width="100%" height="100%"><path d="M2 2h8v8H2zm2 2v4h4V4zm10-2h8v8h-8zm2 2v4h4V4zM2 14h8v8H2zm2 2v4h4v-4zm10-2h3v3h-3zm5 0h3v3h-3zm-2.500 2.500h3v3h-3zM14 19h3v3h-3zm5 0h3v3h-3z"/></svg>
-</button>
-<dialog id="modal">
-  <div id="qr"></div>
-  <p>Escanea para revelar la carta</p>
-  <p id="warn" hidden>Este archivo aún no está en internet: el QR no abrirá en otro teléfono.</p>
-  <button id="down">Descargar QR</button>
-  <button class="alt" id="close">Cerrar</button>
-</dialog>
 <div id="load">Encendiendo la vela…</div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 // ============ PERSONALIZA AQUÍ ============
 const PISTA  = "Desliza la vela bajo el papel";
@@ -743,25 +722,6 @@ function frame(t){
   drawClash(t); crabs.forEach(c=>c.draw(g)); drawPigeon(dt); drawBits(dt);
   requestAnimationFrame(frame);
 }
-
-/* ---------- QR ---------- */
-const modal=document.getElementById('modal'), box=document.getElementById('qr'), down=document.getElementById('down');
-document.getElementById('qrBtn').onclick = ()=>{
-  box.textContent=''; down.hidden=false;
-  const h=location.hostname;
-  document.getElementById('warn').hidden = location.protocol.startsWith('http') && !['localhost','127.0.0.1','[::1]'].includes(h);
-  if (window.QRCode) new QRCode(box,{text:location.href, width:880, height:880, colorDark:'#3d200c', colorLight:'#ffffff', correctLevel:QRCode.CorrectLevel.M});
-  else { box.textContent='No se pudo cargar el generador de QR. Revisa tu conexión.'; down.hidden=true; }
-  modal.showModal();
-};
-document.getElementById('close').onclick = ()=>modal.close();
-down.onclick = ()=>{
-  const src=box.querySelector('canvas'); if (!src) return;
-  const out=mk(1000,1100), x=out.getContext('2d');
-  x.fillStyle='#fff'; x.fillRect(0,0,1000,1100); x.drawImage(src,60,60,880,880);
-  x.fillStyle='#3d200c'; x.font='600 62px Caveat, cursive'; x.textAlign='center'; x.fillText('Escanea para revelar la carta',500,1030);
-  const a=document.createElement('a'); a.download='qr-carta.png'; a.href=out.toDataURL('image/png'); a.click();
-};
 
 async function start(){
   await Promise.race([
